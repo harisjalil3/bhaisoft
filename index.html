@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes">
+  <title>Ledger Desk · Mobile</title>
+  <style>
+    :root{
+      --bg:#eef1ec; --ink:#14302a; --mut:#5d7068; --ac:#0f6b57; --ln:#d3dcd4; --dr:#a33b2c;
+      --radius:14px; --card-pad:16px;
+    }
+    *{box-sizing:border-box;margin:0}
+    body{
+      background:var(--bg); color:var(--ink);
+      font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      padding:0; margin:0; -webkit-tap-highlight-color:transparent;
+      word-break:break-word;
+    }
+    h1,h2,h3{font-family:Georgia,serif;margin:0 0 6px;font-weight:600}
+    h1{font-size:18px;flex:1}
+    h2{font-size:19px}
+    h3{font-size:16px}
+    header{
+      background:var(--ink); color:#fff; padding:12px 16px;
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      position:sticky; top:0; z-index:10;
+    }
+    header .b.g{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;font-size:13px;padding:7px 12px}
+    nav{
+      display:flex; overflow-x:auto; background:#fff; border-bottom:1px solid var(--ln);
+      position:sticky; top:58px; z-index:9; gap:2px; padding:0 4px;
+      scrollbar-width:thin; -webkit-overflow-scrolling:touch;
+    }
+    nav button{
+      flex:none; border:0; background:none; padding:12px 14px;
+      font:inherit; color:var(--mut); border-bottom:3px solid transparent;
+      cursor:pointer; font-size:14px; white-space:nowrap;
+    }
+    nav button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+    main{max-width:1000px;margin:0 auto;padding:14px 12px 90px}
+
+    .card{
+      background:#fff; border:1px solid var(--ln); border-radius:var(--radius);
+      padding:var(--card-pad); margin-bottom:14px;
+    }
+    .grid{
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+      gap:10px; margin-bottom:14px;
+    }
+    .k{
+      background:#fff; border:1px solid var(--ln); border-left:5px solid var(--ac);
+      border-radius:var(--radius); padding:10px 12px;
+    }
+    .k small{color:var(--mut);display:block;font-size:12px}
+    .k b{font-size:18px;font-variant-numeric:tabular-nums;display:block;margin-top:2px}
+    .k.n{border-left-color:var(--dr)}
+    .b{
+      background:var(--ac); color:#fff; border:0; border-radius:8px;
+      padding:11px 18px; font:inherit; cursor:pointer; font-weight:500;
+      font-size:15px; touch-action:manipulation;
+    }
+    .b.g{background:transparent;color:inherit;border:1px solid currentColor}
+    .b:active{opacity:0.8}
+    .x{
+      background:none; border:1px solid var(--ln); border-radius:20px;
+      padding:5px 14px; font:inherit; font-size:13px; cursor:pointer;
+      color:var(--ink); touch-action:manipulation; white-space:nowrap;
+    }
+    .x.d{color:var(--dr);border-color:#e2c4c0}
+    .row,.bar,.item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+    .item{cursor:pointer;padding:14px 16px!important}
+    .item:active{background:#f4f7f3}
+    .bar{justify-content:flex-end;margin:14px 0 0}
+    .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:520px}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--ln);text-align:left;font-size:13px;vertical-align:top}
+    th{background:#f4f7f3;color:var(--mut);font-weight:600;white-space:nowrap}
+    .r{text-align:right}
+    tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+    tr.c{cursor:pointer} tr.c:active{background:#f4f7f3}
+    small{color:var(--mut);font-size:12px}
+    .cr{color:var(--ac);font-weight:700}
+    .dr{color:var(--dr);font-weight:700}
+
+    .fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .fl input,.fl select{flex:1;min-width:130px}
+
+    input,select{
+      width:100%; padding:12px 12px; border:1px solid var(--ln);
+      border-radius:10px; font:inherit; background:#fff; color:var(--ink);
+      font-size:16px; appearance:none; -webkit-appearance:none;
+      touch-action:manipulation;
+    }
+    select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235d7068' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+    label{display:block;margin-bottom:10px;font-size:13px;color:var(--mut)}
+    label input,label select{margin-top:4px;color:var(--ink);font-size:16px}
+
+    .ov{
+      position:fixed; inset:0; background:#0006; display:flex;
+      align-items:flex-end; justify-content:center; z-index:30;
+      -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+    }
+    .sheet{
+      background:#fff; width:100%; max-width:560px; max-height:92vh;
+      overflow:auto; padding:20px 18px 24px; border-radius:20px 20px 0 0;
+      -webkit-overflow-scrolling:touch;
+    }
+    @media(min-width:600px){
+      .ov{align-items:center}
+      .sheet{border-radius:16px;padding:24px}
+    }
+
+    .df{display:flex;gap:8px;position:relative;margin-top:4px;align-items:center}
+    .df input:first-child{margin:0;flex:1}
+    .df .x{padding:10px 14px;font-size:14px;min-width:60px;text-align:center}
+    .df input[type=date]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;left:0;top:0}
+
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+    .tabs .x.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+    @media print{
+      body *{visibility:hidden}
+      #rep,#rep *{visibility:visible}
+      #rep{position:absolute;left:0;top:0;width:100%;border:0;padding:0}
+      .noprint{display:none!important}
+      nav,header,.bar{display:none!important}
+    }
+
+    /* small screens */
+    @media(max-width:480px){
+      h1{font-size:16px}
+      .grid{grid-template-columns:1fr 1fr;gap:8px}
+      .k{padding:8px 10px}
+      .k b{font-size:16px}
+      .card{padding:14px 12px}
+      .item{padding:12px 14px!important}
+      th,td{padding:8px 6px;font-size:12.5px}
+      .b{padding:10px 16px;font-size:14px}
+      .x{padding:5px 12px;font-size:12.5px}
+      main{padding:10px 8px 80px}
+      .sheet{padding:16px 14px 20px}
+    }
+    @media(max-width:360px){
+      .grid{grid-template-columns:1fr 1fr;gap:6px}
+      .k b{font-size:14px}
+      h1{font-size:15px}
+      .x{padding:4px 10px;font-size:12px}
+    }
+
+    /* touch friendly */
+    button, .item, select, input[type=button]{cursor:pointer}
+    .item span{flex-shrink:0}
+    .tw{margin-bottom:4px}
+    .sheet label{font-size:12.5px}
+    .sheet input,.sheet select{padding:12px 12px;font-size:16px}
+    .bar .b{flex:1;min-width:120px}
+    .row .b,.row .x{flex-shrink:0}
+    .df .x{min-width:70px}
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<input type="file" id="imp" accept=".json" hidden>
+
+<script>
+  const $ = s => document.querySelector(s),
+        uid = () => Math.random().toString(36).slice(2, 9),
+        today = () => new Date().toISOString().slice(0, 10);
+  const fm = n => 'Rs ' + (Math.round(n * 100) / 100).toLocaleString('en-PK', { maximumFractionDigits: 2 });
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fd = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '-' + MN[+m - 1] + '-' + y; };
+  function pd(s) {
+    s = (s || '').trim();
+    const m = /^(\d{1,2})[-\/ .]([A-Za-z]{3,}|\d{1,2})[-\/ .](\d{4})$/.exec(s);
+    if (!m) return '';
+    const mo = isNaN(m[2]) ? MN.findIndex(x => x.toLowerCase() == m[2].slice(0, 3).toLowerCase()) + 1 : +m[2],
+          d = +m[1], y = +m[3];
+    if (mo < 1 || mo > 12 || d < 1) return '';
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getMonth() != mo - 1) return '';
+    return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+  const gd = id => pd($('#' + id).value);
+  const df = (id, iso, cb = '') => `<span class=df><input id=${id} value="${fd(iso)}" placeholder="DD-MMM-YYYY" oninput="${cb}"><input type=date id=${id}_p value="${iso || ''}" tabindex=-1 onchange="$('#${id}').value=fd(this.value);${cb}"><button type=button class=x onclick="$('#${id}_p').showPicker()">Pick</button></span>`;
+
+  let DB = JSON.parse(localStorage.getItem('ledgerdesk1') || 'null') || { cos: [] },
+      cid = null, tab = 'dash', sel = null, F = {}, co, M;
+
+  const save = () => localStorage.setItem('ledgerdesk1', JSON.stringify(DB));
+  const CATS = ['Asset', 'Liability', 'Equity', 'Income', 'Expense', 'Drawings'],
+        PT = ['Customer', 'Supplier', 'Lender', 'Borrower'];
+  const KINDS = [['', 'Normal'], ['cash', 'Cash account'], ['bank', 'Bank account'], ['party', 'Party control (receivable/payable/loan)']];
+  const DN = c => ['Asset', 'Expense', 'Drawings'].includes(c);
+  const acc = id => co.accs.find(a => a.id == id),
+        par = id => co.parties.find(p => p.id == id);
+  const accName = id => { const a = acc(id); return a ? a.code + ' ' + a.name : '?' },
+        parName = id => par(id)?.name || '';
+  const kindOf = id => acc(id)?.kind,
+        cat = id => acc(id)?.cat,
+        isCB = id => ['cash', 'bank'].includes(kindOf(id));
+  const byCode = (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true });
+  const vno = () => 'V-' + String(co.vseq).padStart(4, '0');
+  let OP, OD = 0;
+
+  function pAcc(p) {
+    const L = co.accs.filter(a => a.kind == 'party').sort(byCode);
+    if (sgn(p) > 0) return L.find(a => a.cat == 'Asset');
+    const Q = L.filter(a => a.cat == 'Liability');
+    return p.type == 'Lender' ? (Q.find(a => /loan/i.test(a.name)) || Q[0]) : (Q.find(a => !/loan/i.test(a.name)) || Q[0]);
+  }
+  function opn() {
+    const o = {};
+    co.accs.forEach(a => { const x = +a.ob || 0; o[a.id] = { d: 0, k: 0 }; if (x) o[a.id][a.obs == 'C' ? 'k' : 'd'] += x; });
+    co.parties.forEach(p => { const x = +p.open || 0, a = x && pAcc(p); if (a) o[a.id][sgn(p) > 0 ? 'd' : 'k'] += x; });
+    return o;
+  }
+  function calc() {
+    OP = opn(); OD = 0;
+    const m = {};
+    co.accs.forEach(a => { m[a.id] = { d: OP[a.id].d, k: OP[a.id].k }; OD += m[a.id].d - m[a.id].k; });
+    co.txs.forEach(t => { m[t.dr] && (m[t.dr].d += t.amt); m[t.cr] && (m[t.cr].k += t.amt); });
+    return m;
+  }
+  const ab = a => DN(a.cat) ? M[a.id].d - M[a.id].k : M[a.id].k - M[a.id].d;
+  const sumK = k => co.accs.filter(a => a.kind == k).reduce((s, a) => s + ab(a), 0),
+        sumC = c => co.accs.filter(a => a.cat == c).reduce((s, a) => s + ab(a), 0);
+  const sgn = p => ['Customer', 'Borrower'].includes(p.type) ? 1 : -1;
+
+  function pbal(p) {
+    let b = sgn(p) * (+p.open || 0);
+    co.txs.forEach(t => {
+      if (t.party == p.id) {
+        if (kindOf(t.dr) == 'party') b += t.amt;
+        if (kindOf(t.cr) == 'party') b -= t.amt;
+      }
+    });
+    return b;
+  }
+  const ptxt = (p, b) =>
+    b > 0 ? `<b>${esc(p.name)}</b> · to <span class=cr>TAKE</span> ${fm(b)}`
+    : b < 0 ? `<b>${esc(p.name)}</b> · to <span class=dr>GIVE</span> ${fm(-b)}`
+    : `<b>${esc(p.name)}</b> · Settled`;
+  const recv = () => co.parties.reduce((s, p) => s + Math.max(pbal(p), 0), 0),
+        pay = () => co.parties.reduce((s, p) => s - Math.min(pbal(p), 0), 0);
+
+  /* ---------- UI helpers ---------- */
+  const mod = h => $('#modal').innerHTML = `<div class=ov onclick="if(event.target==this)cm()"><div class=sheet>${h}</div></div>`,
+        cm = () => $('#modal').innerHTML = '';
+  const fl = (l, h) => `<label>${l}${h}</label>`,
+        ia = (id, t, v) => `<input id=${id} type=${t || 'text'} ${t == 'number' ? 'step=any inputmode=decimal' : ''} value="${esc(v)}">`;
+  const sl = (id, o, v, x = '') => `<select id=${id} ${x}>${o.map(a => `<option value="${esc(a[0])}" ${a[0] == v ? 'selected' : ''}>${esc(a[1])}</option>`).join('')}</select>`;
+  const accO = f => co.accs.filter(f || (() => 1)).sort(byCode).map(a => [a.id, a.code + ' ' + a.name]),
+        parO = () => [['', '- None -'], ...co.parties.map(p => [p.id, p.name + ' (' + p.code + ')'])];
+  const v = id => $('#' + id).value.trim(),
+        btns = (s) => `<div class=bar><button class="b g" style="color:var(--ink)" onclick=cm()>Cancel</button><button class=b onclick="${s}">Save</button></div>`;
+  const acts = id => `<button class=x onclick="fEntry('${id}')">Edit</button> <button class="x d" onclick="delTx('${id}')">Delete</button>`;
+
+  /* ---------- Companies ---------- */
+  function newCo() {
+    const n = prompt('Company name');
+    if (!n || !n.trim()) return;
+    const A = [
+      [101, 'Cash', 'Asset', 'cash'], [102, 'Bank', 'Asset', 'bank'],
+      [103, 'Accounts Receivable', 'Asset', 'party'], [104, 'Inventory', 'Asset'], [105, 'Fixed Assets', 'Asset'],
+      [201, 'Accounts Payable', 'Liability', 'party'], [202, 'Loans Payable', 'Liability', 'party'],
+      [301, 'Owner Capital', 'Equity'], [302, 'Drawings', 'Drawings'],
+      [401, 'Sales Income', 'Income'], [402, 'Other Income', 'Income'],
+      [501, 'Purchase Expense', 'Expense'], [502, 'Salary Expense', 'Expense'],
+      [503, 'Rent Expense', 'Expense'], [504, 'Utility Expense', 'Expense'], [505, 'Other Expense', 'Expense']
+    ];
+    DB.cos.push({
+      id: uid(), name: n.trim(), vseq: 1,
+      accs: A.map(a => ({ id: uid(), code: '' + a[0], name: a[1], cat: a[2], kind: a[3] || '' })),
+      parties: [], txs: []
+    });
+    save(); render();
+  }
+  const openCo = id => { cid = id; tab = 'dash'; sel = null; F = {}; render(); };
+  function renCo(id) {
+    const c = DB.cos.find(x => x.id == id), n = prompt('Company name', c.name);
+    if (n && n.trim()) { c.name = n.trim(); save(); render(); }
+  }
+  function delCo(id) {
+    if (confirm('Delete this company and ALL its data? This cannot be undone.')) {
+      DB.cos = DB.cos.filter(c => c.id != id); save(); render();
+    }
+  }
+  function home() {
+    $('#app').innerHTML = `
+      <header>
+        <h1>Ledger Desk</h1>
+        <button class="b g" onclick="exp()">Backup</button>
+        <button class="b g" onclick="$('#imp').click()">Restore</button>
+      </header>
+      <main>
+        <div class=row><h2>Your companies</h2><button class=b onclick=newCo()>+ New company</button></div>
+        ${DB.cos.length ? DB.cos.map(c => `
+          <div class="card item" onclick="openCo('${c.id}')">
+            <div><b>${esc(c.name)}</b><br><small>${c.txs.length} entries · ${c.parties.length} parties</small></div>
+            <span>
+              <button class=x onclick="event.stopPropagation();renCo('${c.id}')">Rename</button>
+              <button class="x d" onclick="event.stopPropagation();delCo('${c.id}')">Delete</button>
+            </span>
+          </div>`).join('') : '<div class=card>No companies yet. Add your first company to start posting entries.</div>'}
+      </main>`;
+  }
+  function render() {
+    co = DB.cos.find(c => c.id == cid);
+    if (!co) { cid = null; return home(); }
+    M = calc();
+    const T = [
+      ['dash', 'Dashboard', vDash], ['tx', 'Transactions', vTx], ['led', 'Ledgers', vLed],
+      ['par', 'Parties', vPar], ['coa', 'Chart of Accounts', vCoa], ['rep', 'Reports', vRep]
+    ];
+    $('#app').innerHTML = `
+      <header>
+        <button class="b g" onclick="cid=null;sel=null;render()">&lsaquo;</button>
+        <h1>${esc(co.name)}</h1>
+      </header>
+      <nav>${T.map(t => `<button class="${tab == t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav>
+      <main>${T.find(t => t[0] == tab)[2]()}</main>`;
+  }
+  const go = t => { tab = t; sel = null; render(); };
+
+  /* ---------- Dashboard ---------- */
+  const kp = (l, a, n) => `<div class="k ${n ? 'n' : ''}"><small>${l}</small><b>${fm(a)}</b></div>`;
+  function vDash() {
+    const inc = sumC('Income'), ex = sumC('Expense'), c = sumK('cash'), b = sumK('bank');
+    return `
+      <div class=grid>
+        ${kp('Cash balance', c)} ${kp('Bank balance', b)} ${kp('Total balance', c + b)}
+        ${kp('Receivables', recv())} ${kp('Payables', pay(), 1)}
+        ${kp('Income', inc)} ${kp('Expense', ex, 1)} ${kp(inc - ex >= 0 ? 'Profit' : 'Loss', inc - ex, inc - ex < 0)}
+      </div>
+      <div class=card><h3>Recent entries</h3>${txTable(co.txs.slice().sort((a, b) => b.n - a.n).slice(0, 6), 1)}</div>
+      <div class=bar style="justify-content:flex-start;gap:8px;">
+        <button class=b onclick="fCash()">+ Cash In / Out</button>
+        <button class=b onclick="fEntry()">+ Ledger entry</button>
+        <button class="b g" style="color:var(--ink)" onclick=exp()>Backup</button>
+      </div>`;
+  }
+
+  /* ---------- Transactions ---------- */
+  function txTable(L, noact) {
+    return L.length ? `
+      <div class=tw><table>
+        <tr><th>Date</th><th>Voucher</th><th>Debit</th><th>Credit</th><th>Party</th><th>Description</th><th class=r>Amount</th>${noact ? '' : '<th></th>'}</tr>
+        ${L.map(t => `
+          <tr>
+            <td>${fd(t.date)}</td><td>${t.vno}</td>
+            <td>${accName(t.dr)}</td><td>${accName(t.cr)}</td>
+            <td>${esc(parName(t.party))}</td><td>${esc(t.desc)}</td>
+            <td class=r>${fm(t.amt)}</td>
+            ${noact ? '' : `<td style="white-space:nowrap">${acts(t.id)}</td>`}
+          </tr>`).join('')}
+      </table></div>` : '<small>No entries found.</small>';
+  }
+  const flt = () => co.txs.filter(t =>
+    (!F.from || t.date >= F.from) && (!F.to || t.date <= F.to) &&
+    (!F.party || t.party == F.party) && (!F.acc || t.dr == F.acc || t.cr == F.acc) &&
+    (!F.q || (t.desc + t.vno).toLowerCase().includes(F.q.toLowerCase()))
+  ).sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n);
+
+  function lst() {
+    const L = flt();
+    let ci = 0, cOut = 0;
+    L.forEach(t => {
+      const a = isCB(t.dr), b = isCB(t.cr);
+      if (a && !b) ci += t.amt;
+      if (b && !a) cOut += t.amt;
+    });
+    const sub = (c, l) => {
+      const R = L.filter(t => cat(t.dr) == c || cat(t.cr) == c);
+      return `
+        <div class=card>
+          <h3>${l} (${fm(R.reduce((s, t) => s + (cat(t.cr) == c && c == 'Income' || cat(t.dr) == c && c == 'Expense' ? t.amt : -t.amt), 0))})</h3>
+          ${R.length ? `<div class=tw><table>${R.map(t => `
+            <tr>
+              <td>${fd(t.date)}</td><td>${accName(c == 'Income' ? t.cr : t.dr)}</td>
+              <td>${esc(parName(t.party))}</td><td>${esc(t.desc)}</td><td class=r>${fm(t.amt)}</td>
+            </tr>`).join('')}</table></div>` : '<small>None yet.</small>'}
+        </div>`;
+    };
+    return `
+      <div class=grid>${kp('Total Cash In', ci)}${kp('Total Cash Out', cOut, 1)}${kp('Net cash balance', ci - cOut, ci < cOut)}</div>
+      <div class=card><h3>All vouchers</h3>${txTable(L)}</div>
+      ${sub('Income', 'Income list')}
+      ${sub('Expense', 'Expense list')}`;
+  }
+  function vTx() {
+    return `
+      <div class=bar style="justify-content:flex-start;margin:0 0 12px;gap:8px;">
+        <button class=b onclick=fCash()>+ Cash In / Out</button>
+        <button class=b onclick=fEntry()>+ Ledger entry</button>
+      </div>
+      <div class="fl">
+        ${df('f_from', F.from, "F.from=gd('f_from');rl()")}
+        ${df('f_to', F.to, "F.to=gd('f_to');rl()")}
+        ${sl('f_p', [['', 'All parties'], ...co.parties.map(p => [p.id, p.name])], F.party || '', 'onchange="F.party=this.value;rl()"')}
+        ${sl('f_a', [['', 'All accounts'], ...accO()], F.acc || '', 'onchange="F.acc=this.value;rl()"')}
+        <input placeholder="Search description / voucher" value="${esc(F.q || '')}" oninput="F.q=this.value;rl()">
+      </div>
+      <div id=lst>${lst()}</div>`;
+  }
+  const rl = () => $('#lst').innerHTML = lst();
+
+  function fEntry(id) {
+    const t = co.txs.find(x => x.id == id) || { date: today(), dr: '', cr: '', amt: '', party: '', desc: '' };
+    mod(`
+      <h3>${id ? 'Edit' : 'New'} ledger entry</h3>
+      ${fl('Date', df('e_d', t.date))}
+      ${fl('Voucher no (auto-filled, editable)', ia('e_v', 'text', t.vno || vno()))}
+      ${fl('Account', sl('e_a', accO(), t.dr))}
+      ${fl('Debit / Credit', sl('e_s', [['D', 'Debit'], ['C', 'Credit']], 'D'))}
+      ${fl('Amount', ia('e_m', 'number', t.amt))}
+      ${fl('Counter account (other side)', sl('e_c', accO(), t.cr))}
+      ${fl('Party (optional)', sl('e_p', parO(), t.party))}
+      ${fl('Description', ia('e_x', 'text', t.desc))}
+      <small style="display:block;margin-bottom:12px;">To track what a party owes or is owed, use a Party-control account such as Accounts Receivable or Payable.</small>
+      ${btns(`sEntry('${id || ''}')`)}`);
+  }
+  function sEntry(id) {
+    const a = v('e_a'), c = v('e_c'), m = +v('e_m'), D = v('e_s') == 'D';
+    if (!gd('e_d')) return alert('Enter a valid date as DD-MMM-YYYY, e.g. 06-Dec-2026.');
+    if (!(m > 0)) return alert('Enter an amount above 0.');
+    if (a == c) return alert('Account and counter account must be different.');
+    put(id, { date: gd('e_d'), dr: D ? a : c, cr: D ? c : a, amt: m, party: v('e_p'), desc: v('e_x'), vno: v('e_v') });
+  }
+  function put(id, o) {
+    o.vno = o.vno || vno();
+    if (co.txs.some(t => t.vno == o.vno && t.id != id) && !confirm('Voucher ' + o.vno + ' already exists. Use it anyway?')) return;
+    if (id) Object.assign(co.txs.find(x => x.id == id), o);
+    else {
+      o.id = uid();
+      const m = /(\d+)$/.exec(o.vno);
+      if (m && +m[1] >= co.vseq) co.vseq = +m[1];
+      o.n = co.vseq; co.vseq++;
+      co.txs.push(o);
+    }
+    save(); cm(); render();
+  }
+  function fCash() {
+    mod(`
+      <h3>Cash In / Cash Out</h3>
+      ${fl('Date', df('c_d', today()))}
+      ${fl('Voucher no (auto-filled, editable)', ia('c_v', 'text', vno()))}
+      ${fl('Type', sl('c_t', [['I', 'Cash In'], ['O', 'Cash Out']], 'I', 'onchange=defA()'))}
+      ${fl('Cash or Bank', sl('c_b', accO(a => isCB(a.id))))}
+      ${fl('Amount', ia('c_m', 'number', ''))}
+      ${fl('Account (income / expense / other)', sl('c_a', accO(a => !isCB(a.id))))}
+      ${fl('Party (optional)', sl('c_p', parO()))}
+      ${fl('Description', ia('c_x', 'text', ''))}
+      ${btns('sCash()')}`);
+    defA();
+  }
+  function defA() {
+    const a = co.accs.find(x => x.cat == (v('c_t') == 'I' ? 'Income' : 'Expense'));
+    if (a) $('#c_a').value = a.id;
+  }
+  function sCash() {
+    const m = +v('c_m'), I = v('c_t') == 'I', b = v('c_b'), a = v('c_a');
+    if (!b) return alert('Mark one account as Cash or Bank in Chart of Accounts first.');
+    if (!gd('c_d')) return alert('Enter a valid date as DD-MMM-YYYY, e.g. 06-Dec-2026.');
+    if (!(m > 0)) return alert('Enter an amount above 0.');
+    put('', { date: gd('c_d'), dr: I ? b : a, cr: I ? a : b, amt: m, party: v('c_p'), desc: v('c_x'), vno: v('c_v') });
+  }
+  function delTx(id) {
+    if (confirm('Delete this entry?')) {
+      co.txs = co.txs.filter(t => t.id != id); save(); render();
+    }
+  }
+
+  /* ---------- Ledgers ---------- */
+  function vLed() {
+    if (sel) return vAcc(acc(sel));
+    return `
+      <div class=row><h3>Account ledgers</h3><button class=b onclick=fEntry()>+ Ledger entry</button></div>
+      <div class="card tw"><table>
+        <tr><th>Code</th><th>Account</th><th>Category</th><th class=r>Balance</th></tr>
+        ${co.accs.slice().sort(byCode).map(a => `
+          <tr class=c onclick="sel='${a.id}';render()">
+            <td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${a.cat}</td><td class=r>${fm(ab(a))}</td>
+          </tr>`).join('')}
+      </table></div>`;
+  }
+  function vAcc(a) {
+    const L = co.txs.filter(t => t.dr == a.id || t.cr == a.id).sort((x, y) => x.date.localeCompare(y.date) || x.n - y.n);
+    const o = OP[a.id];
+    let b = DN(a.cat) ? o.d - o.k : o.k - o.d, D = o.d, K = o.k;
+    const opRow = (o.d || o.k) ? `<tr><td colspan=3><b>Opening balance</b></td><td class=r>${o.d ? fm(o.d) : ''}</td><td class=r>${o.k ? fm(o.k) : ''}</td><td class=r><b>${fm(b)}</b></td><td></td></tr>` : '';
+    const rows = L.map(t => {
+      const d = t.dr == a.id ? t.amt : 0, k = t.cr == a.id ? t.amt : 0;
+      D += d; K += k; b += DN(a.cat) ? d - k : k - d;
+      const o = d ? t.cr : t.dr;
+      return `<tr>
+        <td>${fd(t.date)}</td><td>${t.vno}</td>
+        <td>${esc(t.desc)}<br><small>${accName(o)}${t.party ? ' / ' + esc(parName(t.party)) : ''}</small></td>
+        <td class=r>${d ? fm(d) : ''}</td><td class=r>${k ? fm(k) : ''}</td>
+        <td class=r><b>${fm(b)}</b></td>
+        <td style="white-space:nowrap">${acts(t.id)}</td>
+      </tr>`;
+    }).join('');
+    return `
+      <div class=row style="margin-bottom:12px;">
+        <button class=x onclick="sel=null;render()">&lsaquo; All ledgers</button>
+        <button class=b onclick=fEntry()>+ Ledger entry</button>
+      </div>
+      <div class=card><h3>${esc(a.code + ' ' + a.name)}</h3>
+        <div class=tw><table>
+          <tr><th>Date</th><th>Voucher</th><th>Description</th><th class=r>Debit</th><th class=r>Credit</th><th class=r>Balance</th><th></th></tr>
+          ${opRow}
+          ${rows || (opRow ? '' : '<tr><td colspan=7><small>No entries yet.</small></td></tr>')}
+          <tr class=t><td colspan=3>Total</td><td class=r>${fm(D)}</td><td class=r>${fm(K)}</td><td class=r>${fm(b)}</td><td></td></tr>
+        </table></div>
+      </div>`;
+  }
+
+  /* ---------- Parties ---------- */
+  function vPar() {
+    if (sel) return vParL(par(sel));
+    return `
+      <div class=grid>${kp('Total receivables (to take)', recv())}${kp('Total payables (to give)', pay(), 1)}</div>
+      <div class=row><h3>Parties</h3><button class=b onclick=fParty()>+ Add party</button></div>
+      ${co.parties.length ? co.parties.map(p => `
+        <div class="card item" onclick="sel='${p.id}';render()">
+          <div>${ptxt(p, pbal(p))}<br><small>${p.type}, code ${esc(p.code)}${p.phone ? ', ' + esc(p.phone) : ''}</small></div>
+          <span>
+            <button class=x onclick="event.stopPropagation();fParty('${p.id}')">Edit</button>
+            <button class="x d" onclick="event.stopPropagation();delPar('${p.id}')">Delete</button>
+          </span>
+        </div>`).join('') : '<div class=card>No parties yet. Add customers, suppliers, lenders or borrowers.</div>'}`;
+  }
+  function vParL(p) {
+    let b = sgn(p) * (+p.open || 0), G = 0, T = 0;
+    const bt = x => x > 0 ? fm(x) + ' to take' : x < 0 ? fm(-x) + ' to give' : 'Settled';
+    const rows = co.txs.filter(t => t.party == p.id && (kindOf(t.dr) == 'party' || kindOf(t.cr) == 'party'))
+      .sort((x, y) => x.date.localeCompare(y.date) || x.n - y.n).map(t => {
+        const g = kindOf(t.dr) == 'party' ? t.amt : 0, k = kindOf(t.cr) == 'party' ? t.amt : 0;
+        G += g; T += k; b += g - k;
+        return `<tr>
+          <td>${fd(t.date)}</td><td>${t.vno}</td><td>${esc(t.desc)}</td>
+          <td class=r>${g ? fm(g) : ''}</td><td class=r>${k ? fm(k) : ''}</td>
+          <td class=r><b>${bt(b)}</b></td>
+        </tr>`;
+      }).join('');
+    return `
+      <button class=x onclick="sel=null;render()">&lsaquo; All parties</button>
+      <div class=card style="margin-top:12px">
+        <h3>${ptxt(p, pbal(p))}</h3>
+        <small>${p.type}, ${esc(p.phone || 'no phone')}</small>
+        <div class=grid style="margin:12px 0">${kp('Given (you gave / sold)', G)}${kp('Taken (you took / bought)', T)}${kp('Opening', +p.open || 0)}</div>
+        <div class=tw><table>
+          <tr><th>Date</th><th>Voucher</th><th>Description</th><th class=r>Given</th><th class=r>Taken</th><th class=r>Balance</th></tr>
+          <tr><td colspan=5>Opening balance</td><td class=r>${bt(sgn(p) * (+p.open || 0))}</td></tr>
+          ${rows}
+        </table></div>
+      </div>`;
+  }
+  function fParty(id) {
+    const p = par(id) || { code: 'P' + String(co.parties.length + 1).padStart(3, '0'), name: '', type: 'Customer', phone: '', open: 0 };
+    mod(`
+      <h3>${id ? 'Edit' : 'Add'} party</h3>
+      ${fl('Party name', ia('p_n', 'text', p.name))}
+      ${fl('Unique code', ia('p_c', 'text', p.code))}
+      ${fl('Type', sl('p_t', PT.map(x => [x, x]), p.type))}
+      ${fl('Phone', ia('p_ph', 'text', p.phone))}
+      ${fl('Opening balance (amount, always positive)', ia('p_o', 'number', p.open))}
+      <small style="display:block;margin-bottom:12px;">Customer/Borrower: they owe you. Supplier/Lender: you owe them. The opening balance is posted to the books (receivable or payable account) and appears in all reports.</small>
+      ${btns(`sParty('${id || ''}')`)}`);
+  }
+  function sParty(id) {
+    const n = v('p_n'), c = v('p_c');
+    if (!n || !c) return alert('Name and code are required.');
+    if (co.parties.some(p => p.code == c && p.id != id)) return alert('That code is already used by another party.');
+    const o = { name: n, code: c, type: v('p_t'), phone: v('p_ph'), open: +v('p_o') || 0 };
+    if (id) Object.assign(par(id), o);
+    else co.parties.push({ id: uid(), ...o });
+    save(); cm(); render();
+  }
+  function delPar(id) {
+    if (co.txs.some(t => t.party == id)) return alert('This party has entries. Delete or edit those entries first.');
+    if (confirm('Delete this party?')) {
+      co.parties = co.parties.filter(p => p.id != id); save(); render();
+    }
+  }
+
+  /* ---------- Chart of accounts ---------- */
+  function vCoa() {
+    return `
+      <div class=row><h3>Chart of Accounts</h3><button class=b onclick=fAcc()>+ Add account</button></div>
+      <div class="card tw"><table>
+        <tr><th>Code</th><th>Name</th><th>Category</th><th>Type</th><th class=r>Balance</th><th></th></tr>
+        ${co.accs.slice().sort(byCode).map(a => `
+          <tr>
+            <td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${a.cat}</td>
+            <td>${KINDS.find(k => k[0] == a.kind)[1].split(' (')[0]}</td>
+            <td class=r>${fm(ab(a))}</td>
+            <td style="white-space:nowrap">
+              <button class=x onclick="fAcc('${a.id}')">Edit</button>
+              <button class="x d" onclick="delAcc('${a.id}')">Delete</button>
+            </td>
+          </tr>`).join('')}
+      </table></div>`;
+  }
+  function fAcc(id) {
+    const a = acc(id) || { code: '', name: '', cat: 'Asset', kind: '', ob: '', obs: 'D' };
+    mod(`
+      <h3>${id ? 'Edit' : 'Add'} account</h3>
+      ${fl('Code', ia('a_c', 'text', a.code))}
+      ${fl('Name', ia('a_n', 'text', a.name))}
+      ${fl('Category', sl('a_k', CATS.map(c => [c, c]), a.cat, `onchange="$('#a_s').value=DN(this.value)?'D':'C'"`))}
+      ${fl('Account type', sl('a_t', KINDS, a.kind))}
+      ${fl('Opening balance (optional)', ia('a_o', 'number', a.ob))}
+      ${fl('Opening balance side', sl('a_s', [['D', 'Debit'], ['C', 'Credit']], a.obs || (DN(a.cat) ? 'D' : 'C')))}
+      ${btns(`sAcc('${id || ''}')`)}`);
+  }
+  function sAcc(id) {
+    const c = v('a_c'), n = v('a_n');
+    if (!c || !n) return alert('Code and name are required.');
+    if (co.accs.some(a => a.code == c && a.id != id)) return alert('That code is already used.');
+    const o = { code: c, name: n, cat: v('a_k'), kind: v('a_t'), ob: +v('a_o') || 0, obs: v('a_s') };
+    if (id) Object.assign(acc(id), o);
+    else co.accs.push({ id: uid(), ...o });
+    save(); cm(); render();
+  }
+  function delAcc(id) {
+    if (co.txs.some(t => t.dr == id || t.cr == id)) return alert('This account has entries. Delete or edit those entries first.');
+    if (confirm('Delete this account?')) {
+      co.accs = co.accs.filter(a => a.id != id); save(); render();
+    }
+  }
+
+  /* ---------- Reports ---------- */
+  const rw = (l, a, c) => `<tr class="${c || ''}"><td>${l}</td><td class=r>${fm(a)}</td></tr>`,
+        lines = c => co.accs.filter(a => a.cat == c).sort(byCode).map(a => rw(esc(a.code + ' ' + a.name), ab(a))).join('');
+  const R = {
+    pl() {
+      const i = sumC('Income'), e = sumC('Expense'), n = i - e;
+      return `<h3>Profit &amp; Loss Statement</h3>
+        <div class=tw><table>
+          <tr><th colspan=2>Income</th></tr>${lines('Income')}${rw('Total income', i, 't')}
+          <tr><th colspan=2>Expenses</th></tr>${lines('Expense')}${rw('Total expenses', e, 't')}
+          ${rw(n >= 0 ? 'Net profit' : 'Net loss', n, 't')}
+        </table></div>`;
+    },
+    bs() {
+      const n = sumC('Income') - sumC('Expense'), A = sumC('Asset'), L = sumC('Liability'),
+            E = sumC('Equity') - sumC('Drawings') + n + OD, d = A - L - E;
+      return `<h3>Balance Sheet</h3>
+        <div class=tw><table>
+          <tr><th colspan=2>Assets</th></tr>${lines('Asset')}${rw('Total assets', A, 't')}
+          <tr><th colspan=2>Liabilities</th></tr>${lines('Liability')}${rw('Total liabilities', L, 't')}
+          <tr><th colspan=2>Capital</th></tr>${lines('Equity')}
+          ${rw('Less: Drawings', -sumC('Drawings'))}${OD ? rw('Opening balance equity (difference)', OD) : ''}
+          ${rw('Net profit / (loss) for period', n)}${rw('Total capital', E, 't')}
+          ${rw('Liabilities + Capital', L + E, 't')}
+        </table></div>
+        <p style="margin-top:12px">${Math.abs(d) < .005 ? '<b class=cr>Balanced: Assets = Liabilities + Capital</b>' : '<b class=dr>Difference: ' + fm(d) + '</b>'}</p>`;
+    },
+    tb() {
+      let D = OD < 0 ? -OD : 0, K = OD > 0 ? OD : 0;
+      const r = co.accs.slice().sort(byCode).map(a => {
+        const x = M[a.id].d - M[a.id].k, d = x > 0 ? x : 0, k = x < 0 ? -x : 0;
+        D += d; K += k;
+        return `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td class=r>${d ? fm(d) : ''}</td><td class=r>${k ? fm(k) : ''}</td></tr>`;
+      }).join('') + (OD ? `<tr><td></td><td>Opening balance equity (difference)</td><td class=r>${OD < 0 ? fm(-OD) : ''}</td><td class=r>${OD > 0 ? fm(OD) : ''}</td></tr>` : '');
+      return `<h3>Trial Balance</h3>
+        <div class=tw><table>
+          <tr><th>Code</th><th>Account</th><th class=r>Debit</th><th class=r>Credit</th></tr>
+          ${r}<tr class=t><td colspan=2>Total</td><td class=r>${fm(D)}</td><td class=r>${fm(K)}</td></tr>
+        </table></div>`;
+    },
+    cf() {
+      let ci = 0, co_ = 0;
+      co.txs.forEach(t => {
+        const a = isCB(t.dr), b = isCB(t.cr);
+        if (a && !b) ci += t.amt;
+        if (b && !a) co_ += t.amt;
+      });
+      return `<h3>Cash Flow Summary</h3>
+        <div class=tw><table>
+          ${rw('Total cash in', ci)}${rw('Total cash out', co_)}${rw('Net cash flow', ci - co_, 't')}
+          ${rw('Closing cash', sumK('cash'))}${rw('Closing bank', sumK('bank'))}${rw('Closing cash + bank', sumK('cash') + sumK('bank'), 't')}
+        </table></div>`;
+    },
+    pr() {
+      let a = 0, b = 0;
+      const r = co.parties.map(p => {
+        const x = pbal(p); a += Math.max(x, 0); b -= Math.min(x, 0);
+        return `<tr><td>${esc(p.name)}<br><small>${p.type}, ${esc(p.code)}</small></td><td class=r>${x > 0 ? fm(x) : ''}</td><td class=r>${x < 0 ? fm(-x) : ''}</td></tr>`;
+      }).join('');
+      return `<h3>Party-wise Receivables / Payables</h3>
+        <div class=tw><table>
+          <tr><th>Party</th><th class=r>To take</th><th class=r>To give</th></tr>
+          ${r}<tr class=t><td>Total</td><td class=r>${fm(a)}</td><td class=r>${fm(b)}</td></tr>
+        </table></div>`;
+    }
+  };
+  function vRep() {
+    const r = F.r || 'pl';
+    const T = [['pl', 'Profit & Loss'], ['bs', 'Balance Sheet'], ['tb', 'Trial Balance'], ['cf', 'Cash Flow'], ['pr', 'Party Report']];
+    return `
+      <div class=tabs>${T.map(t => `<button class="x ${r == t[0] ? 'on' : ''}" onclick="F.r='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
+      <div class=card id=rep>
+        <div class="row noprint" style="margin-bottom:6px;"><span></span><button class=b onclick="print()">Print / PDF</button></div>
+        <h2>${esc(co.name)}</h2><small>As on ${fd(today())}</small>
+        ${R[r]()}
+      </div>`;
+  }
+
+  /* ---------- Backup ---------- */
+  function exp() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], { type: 'application/json' }));
+    a.download = 'ledger-desk-backup-' + today() + '.json';
+    a.click();
+  }
+  $('#imp').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!Array.isArray(d.cos)) throw 0;
+        if (confirm('Replace all current data with this backup?')) {
+          DB = d; cid = null; save(); render();
+        }
+      } catch { alert('This file is not a valid Ledger Desk backup.'); }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  };
+
+  /* ---------- boot ---------- */
+  render();
+</script>
+</body>
+</html>
